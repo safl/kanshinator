@@ -1,0 +1,36 @@
+[kanshinator]
+# Comment this and it will dump configuration to stdout instead
+kanshi_config = "~/.config/kanshi/config"
+
+# Whether or not to launch "kanshi" after dumping config
+kanshi_launch = true
+
+[profile.laptop.output.".*NE135A1M-NY1.*"]
+mode = [1920, 1200]
+scale = 1.5
+transform = "normal"
+
+[profile.soho.output.".*NE135A1M-NY1.*"]
+mode = [1920, 1200]
+scale = 1.5
+transform = "normal"
+
+[profile.soho.output.".*HK2X800193.*"]
+mode = "max"
+scale = 1.75
+transform = "normal"
+
+[profile.soho.output.".*HK2XA00156.*"]
+mode = "max"
+scale = 1.75
+transform = "270"
+
+[profile.xtendtouch.output.".*NE135A1M-NY1.*"]
+mode = "max"
+scale = 1.75
+transform = "normal"
+
+[profile.xtendtouch.output.".*XtendTouch.*"]
+mode = "max"
+scale = 1.0
+transform = "normal"

@@ -1,0 +1,108 @@
+profile "laptop_for_citrix" {
+    output "eDP-1" {
+        transform normal
+        scale 1.25
+        mode 1920x1200
+    }
+}
+
+profile "laptop_for_hires" {
+    output "eDP-1" {
+        transform normal
+        scale 2.0
+        mode 2880x1920
+    }
+}
+
+profile "laptop_4k_4kRotated270" {
+    output "eDP-1" {
+        transform normal
+        position 0,480
+        scale 1.0
+        mode 1920x1200
+    }
+    output "DP-12" {
+        position 1920,0
+        transform normal
+        scale 1.75
+    }
+    output "DP-10" {
+        position 4114,0
+        transform 270
+        scale 1.75
+    }
+}
+
+profile "laptop_4k_4kRotated270_has" {
+    output "eDP-1" {
+        transform normal
+        position 0,480
+        scale 1.0
+        mode 1920x1200
+    }
+    output "DP-11" {
+        position 1920,0
+        transform normal
+        scale 1.75
+    }
+    output "DP-10" {
+        position 4114,0
+        transform 270
+        scale 1.75
+    }
+}
+
+profile "E4K_L2K" {
+    output "DP-10" {
+        scale 1.75
+        position 0,0
+    }
+
+    output "eDP-1" {
+        position 2194,0
+        scale 2.0
+    }
+}
+
+profile "E4K_L2K_DP9" {
+    output "DP-9" {
+        scale 1.75
+        position 0,0
+    }
+
+    output "eDP-1" {
+        position 2194,0
+        scale 2.0
+    }
+}
+
+profile "E4K_L2K_again" {
+    output "DP-11" {
+        scale 1.75
+        position 0,0
+    }
+
+    output "eDP-1" {
+        position 2194,0
+        scale 2.0
+    }
+}
+
+profile "laptop_4k_4kRotated270_has" {
+    output "eDP-1" {
+        transform normal
+        position 0,480
+        scale 1.0
+        mode 1920x1200
+    }
+    output "DP-13" {
+        position 1920,0
+        transform normal
+        scale 1.75
+    }
+    output "DP-12" {
+        position 4114,0
+        transform 270
+        scale 1.75
+    }
+}
