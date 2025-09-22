@@ -53,7 +53,7 @@ def set_scale(kanshination):
     """Sets scale based on weak assumption that HIPDI is higher than 3440 x 1440"""
 
     for output, output_config in kanshination:
-        if not output_config.get("scale", None):
+        if output_config.get("scale", None):
             continue
 
         width, height = [int(val) for val in output_config.get("mode").split("x")[:2]]

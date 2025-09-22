@@ -1,0 +1,149 @@
+---
+name: verify_and_publish
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+    - "main"
+    tags:
+    - "v*"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  format:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ['3.12']
+
+    steps:
+    - name: Grab source
+      uses: actions/checkout@v4.1.7
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5.2.0
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Python dependencies and their versions
+      run: |
+        python3 --version
+        echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+    - name: Install pre-commit
+      run: |
+        pipx install pre-commit --python ${{ matrix.python-version }}
+
+    - name: Run pre-commit
+      run: |
+        pre-commit run --all
+
+  unittest:
+    needs: format
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ['3.9', '3.10', '3.11', '3.12']
+
+    steps:
+    - name: Grab source
+      uses: actions/checkout@v4.1.7
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5.2.0
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Python dependencies and their versions
+      run: |
+        python3 --version
+        echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+    - name: All
+      run: |
+        make all
+        cijoe -r
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs:
+    - unittest
+
+    runs-on: ubuntu-latest
+    steps:
+    - name: Grab source
+      uses: actions/checkout@v4.1.7
+    - name: Set up Python
+      uses: actions/setup-python@v5.2.0
+      with:
+        python-version: '3.9'
+
+    - name: Python dependencies and their versions
+      run: |
+        make info
+        echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+    - name: Build and publish
+      env:
+        TWINE_USERNAME: ${{ secrets.PYPI_USERNAME }}
+        TWINE_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
+      run: |
+        make release
+
+  publish-coverage:
+    runs-on: ${{ matrix.os }}
+    needs: [examples, unittest]
+    container:
+      image: ghcr.io/refenv/cijoe-docker:latest
+      options: --privileged
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ['3.12']
+
+    steps:
+    - name: Grab source
+      uses: actions/checkout@v4.2.2
+      with:
+        path: repository
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5.2.0
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Build and install cijoe from source
+      run: |
+        pipx uninstall cijoe
+        cd repository
+        make deps info build install
+        echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+    - name: Download all artifacts
+      uses: actions/download-artifact@v4.1.8
+      with:
+          # If you omit 'name', all artifacts from previous jobs are downloaded.
+        path: ./all_artifacts
+
+    - name: Show downloaded artifacts
+      run: |
+        find all_artifacts -name '.coverage*' -exec coverage debug data {} \;
+        coverage combine \
+          --rcfile=repository/.coveragerc \
+          all_artifacts/report-coverage**/.coverage**
+        coverage report \
+          --debug=trace,config \
+          --rcfile=repository/.coveragerc
+    - name: Coveralls upload
+      uses: coverallsapp/github-action@v2
